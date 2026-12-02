@@ -218,7 +218,10 @@ function reclaimChoices(arr,r,p,already){
  add(arr,r,[]);
  return out;
 }
-function terminal(arr,r,p){if(arr[29])return arr[29];if(!bases(arr,p).some(m=>m.type==='raise'||r[key(p)]>0))return -p;return 0}
+function hasLegalTurn(arr,r,p){return bases(arr,p).some(m=>m.type==='raise'||r[key(p)]>0)}
+// Play-out finish: a player without a legal move passes, rather than ending
+// the game while their opponent can still place or lift a sphere.
+function terminal(arr,r,p){if(arr[29])return arr[29];if(!hasLegalTurn(arr,r,p)&&!hasLegalTurn(arr,r,-p))return -p;return 0}
 // A completed position includes turn and both reserves; geometrically identical
 // boards with different reserves or next player are *not* repetitions.
 function positionKey(arr,r,player){return arr.join(',')+'|'+r[1]+','+r[2]+'|'+player}
@@ -295,7 +298,15 @@ function choose(arr,r,p,level,rootChoices=null){
   if(status)return status===p?100000+d:-100000-d;
   if(!d||nodes++>=budget)return evaluate(ar,re,p,player);
   const mm=moves(ar,re,player,500);
-  if(!mm.length)return evaluate(ar,re,p,player);
+  if(!mm.length){
+   // No move: pass to the other player, if they can still play.
+   const id=positionKey(ar,re,-player);
+   if(path.has(id))return evaluate(ar,re,p,player);
+   path.add(id);
+   const val=search(ar,re,-player,d-1,alpha,beta);
+   path.delete(id);
+   return val;
+  }
   mm.sort((a,b)=>rankMove(b,player)-rankMove(a,player));
   let max=player===p,best=max?-Infinity:Infinity;
   for(const m of mm.slice(0,beam)){
@@ -369,6 +380,17 @@ function restoreGame(){
   winner=d.winner||0;hint=Number.isInteger(d.hint)?d.hint:-1;
   lastMove=d.lastMove||null;pendingMove=d.pendingMove||null;finalPosition=d.finalPosition||null;
   view='stacked';victoryPositions=[];timeline=Array.isArray(d.timeline)&&d.timeline.length?d.timeline:[frame('Restored position')];reviewIndex=-1;
+  // Migrate an offline game which v33 declared over only because the
+  // opponent could not move. Its winning side may still have unused spheres.
+  if(mode!=='online'&&state==='done'&&!b[29]&&[1,-1].includes(winner)&&
+     hasLegalTurn(b,reserve,winner)&&!hasLegalTurn(b,reserve,-winner)){
+   const skipped=-winner;
+   state='play';turn=winner;winner=0;finalPosition=null;pendingMove=null;
+   action='place';source=-1;hint=-1;
+   if(timeline.length){const old=timeline[timeline.length-1];timeline[timeline.length-1]={...old,state:'play',winner:0,turn:skipped}}
+   history.push(`${history.length+1}. ${who(skipped)}: pass (no legal move)`);
+   addTimeline();
+  }
   boardTheme=d.settings&&['classic','wood'].includes(d.settings.boardTheme)?d.settings.boardTheme:'wood';
   $('side').value=String(human);$('mode').value=mode;$('difficulty').value=difficulty;$('variant').value=variant;$('boardTheme').value=boardTheme;
   $('difficulty').disabled=mode!=='ai';$('side').disabled=mode!=='ai';$('onlinePanel').style.display=mode==='online'?'block':'none';
@@ -559,7 +581,7 @@ async function motionFly(color,start,end,kind,token){
  }else{
   frames=[{transform:`translate(${from.x}px,${from.y}px) scale(.92)`,opacity:.95},{transform:`translate(${end.x}px,${end.y}px) scale(1)`,opacity:1}];
  }
- try{await sphere.animate(frames,{duration:kind==='remove'?440:550,easing:'cubic-bezier(.22,.65,.22,1)',fill:'forwards'}).finished}catch(e){}
+ try{await sphere.animate(frames,{duration:kind==='remove'?484:605,easing:'cubic-bezier(.22,.65,.22,1)',fill:'forwards'}).finished}catch(e){}
  sphere.remove();
 }
 async function motionPlayTurn(before,actor,move,removed,atEnd){
@@ -579,7 +601,7 @@ async function motionPlayTurn(before,actor,move,removed,atEnd){
  for(const cell of removed||[]){
   if(token!==motionGeneration)return;
   if(!Number.isInteger(cell)||cell<0||cell>=30||arr[cell]!==actor)continue;
-  await motionPause(125);
+  await motionPause(138);
   if(token!==motionGeneration)return;
   const rect=motionSphereRect(cell);
   arr[cell]=0;motionPaint(arr);
@@ -599,7 +621,23 @@ function finish(text){
  history.push(`${history.length+1}. ${who(turn)}: ${text}`);hint=-1;$('analysis').style.display='none';source=-1;
  const removedThisTurn=reclaim.slice();reclaim=[];reclaimHint=[];action='place';
  if(pendingMove){lastMove={...pendingMove,removed:removedThisTurn};pendingMove=null}
- if(b[29]){winner=turn;state='done'}else{turn=-turn;if(!bases(b,turn).some(m=>m.type==='raise'||reserve[key(turn)]>0)){winner=-turn;state='done'}else state='play'}
+ const actor=turn;
+ if(b[29]){winner=actor;state='done'}
+ else{
+  turn=-actor;
+  if(!hasLegalTurn(b,reserve,turn)){
+   if(hasLegalTurn(b,reserve,actor)){
+    // Record the original placement before the forced pass, so history
+    // navigation shows both moments without fabricating a ball movement.
+    state='play';addTimeline();
+    history.push(`${history.length+1}. ${who(turn)}: pass (no legal move)`);
+    turn=actor;
+   }else{
+    // Neither player can act. The player who made the last placement wins.
+    winner=actor;state='done';
+   }
+  }else state='play';
+ }
  if(state==='done'){finalPosition={b:b.slice(),r:reserve.slice()};$('endgame').style.display='block';$('endgameText').textContent='Game complete. Use the arrows to review the played moves.';}
  addTimeline();render();
  if(mode==='online'&&!analysisActive&&onlineJoined)void publishOnlineTurn();
@@ -637,7 +675,7 @@ if(z===0&&openingStudy?.build&&analysisActive&&shownState==='play'&&shownB[i]===
  el.classList.add('op-move-score');el.dataset.opScore=String(score);
  el.title+=' · '+score+' of 3 formation families remain';
 }
-el.onclick=()=>onHole(i);bd.appendChild(el)}wrap.appendChild(bd);$('tiers').appendChild(wrap)}$('wcount').textContent=shownReserve[1];$('bcount').textContent=shownReserve[2];$('whiteName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 1)':mode==='online'?(onlineColor===1?'(You)':'(Opponent)'):human===1?'(You)':'(AI)';$('blackName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 2)':mode==='online'?(onlineColor===-1?'(You)':'(Opponent)'):human===-1?'(You)':'(AI)';$('whiteReserve').classList.toggle('active',shownTurn===1&&shownState!=='done');$('blackReserve').classList.toggle('active',shownTurn===-1&&shownState!=='done');$('status').textContent=shownState==='done'?`${who(shownWinner)} wins!`:shownState==='reclaim'?`${who(shownTurn)} · reclaim bonus`:ai?(mode==='online'?(onlineJoined?'Waiting for opponent…':'Join or create a room'):'AI is thinking…'):`${who(shownTurn)} to play`;$('substatus').textContent=shownState==='done'?(shownB[29]?'The summit is claimed.':'Opponent has no legal move. The competitive game is over.') :shownState==='reclaim'?`${reclaim.length} of 2 spheres reclaimed`:pastOccurrences(shownB,shownReserve,shownTurn)?'Repeated position — try an upward move or a different reclaim':(showPossibleMoves?'Choose a highlighted hollow or select Lift a sphere':'Tap a supported empty hollow or select Lift a sphere');$('placeBtn').classList.toggle('toggled',action==='place');$('raiseBtn').classList.toggle('toggled',action==='raise');$('placeBtn').disabled=shownState!=='play'||ai||busy;$('raiseBtn').disabled=shownState!=='play'||ai||busy;$('hintBtn').disabled=!['play','reclaim'].includes(shownState)||ai||busy;$('finishBtn').classList.toggle('reclaim-finish-hint',shownState==='reclaim'&&reclaimHint.length===0&&$('analysis').style.display==='block');$('undoBtn').disabled=!snapshots.length||busy||(mode==='online'&&!analysisActive);$('analysisOpenBtn').disabled=busy||shownState==='reclaim';if(analysisActive)$('analysisDepth').textContent=`${snapshots.length} exploratory move${snapshots.length===1?'':'s'}`;$('finishBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('finishBtn').style.display=shownState==='reclaim'?'':'none';$('cancelBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('cancelBtn').style.display=shownState==='reclaim'?'':'none';if(shownState==='play'&&!ai&&!busy)$('note').textContent=hint>=0?'Golden outline shows a suggested destination.':action==='raise'?(showPossibleMoves?'Select a highlighted uncovered sphere to move it upward.':'Tap one of your uncovered spheres to move it upward.'):(showPossibleMoves?'Green outlines indicate valid placement hollows.':'Tap an empty supported hollow to place a sphere.');if(shownState==='done')$('note').textContent=`${who(shownWinner)} wins. Use the arrows to review the actual moves played.`;
+el.onclick=()=>onHole(i);bd.appendChild(el)}wrap.appendChild(bd);$('tiers').appendChild(wrap)}$('wcount').textContent=shownReserve[1];$('bcount').textContent=shownReserve[2];$('whiteName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 1)':mode==='online'?(onlineColor===1?'(You)':'(Opponent)'):human===1?'(You)':'(AI)';$('blackName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 2)':mode==='online'?(onlineColor===-1?'(You)':'(Opponent)'):human===-1?'(You)':'(AI)';$('whiteReserve').classList.toggle('active',shownTurn===1&&shownState!=='done');$('blackReserve').classList.toggle('active',shownTurn===-1&&shownState!=='done');$('status').textContent=shownState==='done'?`${who(shownWinner)} wins!`:shownState==='reclaim'?`${who(shownTurn)} · reclaim bonus`:ai?(mode==='online'?(onlineJoined?'Waiting for opponent…':'Join or create a room'):'AI is thinking…'):`${who(shownTurn)} to play`;$('substatus').textContent=shownState==='done'?(shownB[29]?'The summit is claimed.':'Neither player has a legal move. The final placement decides the game.') :shownState==='reclaim'?`${reclaim.length} of 2 spheres reclaimed`:pastOccurrences(shownB,shownReserve,shownTurn)?'Repeated position — try an upward move or a different reclaim':(showPossibleMoves?'Choose a highlighted hollow or select Lift a sphere':'Tap a supported empty hollow or select Lift a sphere');$('placeBtn').classList.toggle('toggled',action==='place');$('raiseBtn').classList.toggle('toggled',action==='raise');$('placeBtn').disabled=shownState!=='play'||ai||busy;$('raiseBtn').disabled=shownState!=='play'||ai||busy;$('hintBtn').disabled=!['play','reclaim'].includes(shownState)||ai||busy;$('finishBtn').classList.toggle('reclaim-finish-hint',shownState==='reclaim'&&reclaimHint.length===0&&$('analysis').style.display==='block');$('undoBtn').disabled=!snapshots.length||busy||(mode==='online'&&!analysisActive);$('analysisOpenBtn').disabled=busy||shownState==='reclaim';if(analysisActive)$('analysisDepth').textContent=`${snapshots.length} exploratory move${snapshots.length===1?'':'s'}`;$('finishBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('finishBtn').style.display=shownState==='reclaim'?'':'none';$('cancelBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('cancelBtn').style.display=shownState==='reclaim'?'':'none';if(shownState==='play'&&!ai&&!busy)$('note').textContent=hint>=0?'Golden outline shows a suggested destination.':action==='raise'?(showPossibleMoves?'Select a highlighted uncovered sphere to move it upward.':'Tap one of your uncovered spheres to move it upward.'):(showPossibleMoves?'Green outlines indicate valid placement hollows.':'Tap an empty supported hollow to place a sphere.');if(shownState==='done')$('note').textContent=`${who(shownWinner)} wins. Use the arrows to review the actual moves played.`;
 else if(shownLast&&shownState==='play')$('note').textContent=`Last move: ${who(-shownTurn)} ${shownLast.from>=0?'lifted '+pos(shownLast.from)+' → ':'played at '}${pos(shownLast.to)}${showLastMove?' (gold)':''}. ${shownLast.removed?.length?'Reclaimed '+shownLast.removed.map(pos).join(' and ')+(showLastMove?' (orange × marks). ':'. '):''}${action==='raise'?'Lift a sphere or choose Place from reserve.':showPossibleMoves?'Choose a highlighted hollow.':'Choose an empty supported hollow.'}`;$('history').innerHTML=history.length?history.slice().reverse().map(s=>`<div>${s}</div>`).join(''):'Your moves appear here.';
  if(review){$('status').textContent='Reviewing a completed move';$('substatus').textContent=shown.label||'Previous position';$('note').textContent=shown.label||'Game started';}
  $('reviewLabel').textContent=review?`Move ${reviewIndex} of ${timeline.length-1}`:`Move ${Math.max(0,timeline.length-1)} of ${Math.max(0,timeline.length-1)}`;
@@ -651,7 +689,16 @@ function aiTurn(){
  busy=true;render();
  setTimeout(()=>{
   const m=choose(b,reserve,turn,difficulty);
-  if(!m){busy=false;winner=-turn;state='done';finalPosition={b:b.slice(),r:reserve.slice()};$('endgame').style.display='block';$('endgameText').textContent='Game complete.';render();return}
+  if(!m){
+   busy=false;
+   if(hasLegalTurn(b,reserve,-turn)){
+    history.push(`${history.length+1}. ${who(turn)}: pass (no legal move)`);
+    turn=-turn;state='play';addTimeline();render();if(isAI())aiTurn();
+   }else{
+    winner=-turn;state='done';finalPosition={b:b.slice(),r:reserve.slice()};$('endgame').style.display='block';$('endgameText').textContent='Game complete.';addTimeline();render();
+   }
+   return
+  }
   save();const before=b.slice(),actor=turn;
   pendingMove={type:m.type,to:m.to,from:m.type==='raise'?m.from:-1,pattern:patternMade(before,apply(b,reserve,turn,m).b,turn)};
   b=m.b;reserve=m.r;reclaim=m.remove.slice();render();
