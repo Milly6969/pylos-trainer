@@ -183,7 +183,7 @@ body.hide-possible .tier-grid.stacked .hole.hint-source{outline:3px dashed #ffe3
 </div>
 <div class="op-replies" id="openingReplies"></div>
 <p class="op-count" id="openingFeedback"></p>
-</div></div><div class="status" aria-live="polite"><strong id="status">White to play</strong><small id="substatus">Choose an empty hollow, or lift a free sphere.</small></div><div class="tier-grid stacked" id="tiers"></div><div class="reserves"><div class="reserve active" id="whiteReserve"><span class="ball white"></span><span>Ivory <small id="whiteName">(You)</small></span><span class="count" id="wcount">15</span></div><div class="reserve" id="blackReserve"><span class="ball black"></span><span>Onyx <small id="blackName">(AI)</small></span><span class="count" id="bcount">15</span></div></div><div class="action-note" id="note">Tap an available hollow to place a sphere from your reserve.</div><div class="action-controls" id="actionControls"><button class="btn" id="placeBtn">Place from reserve</button><button class="btn" id="raiseBtn">Lift a sphere</button><button class="btn" id="undoBtn">↶ Undo</button><button class="btn" id="hintBtn">✧ Best move</button><button class="btn primary" id="analysisOpenBtn">◇ Analysis Board</button><button class="btn primary" id="finishBtn" style="display:none">Finish move</button><button class="btn" id="cancelBtn" style="display:none">Undo reclaim</button></div><div id="endgame" class="endgame-actions" style="display:none" aria-live="polite"><p id="endgameText"></p></div>
+</div></div><div class="status" aria-live="polite"><strong id="status">White to play</strong><small id="substatus">Choose an empty hollow, or lift a free sphere.</small></div><div class="tier-grid stacked" id="tiers"></div><div class="reserves"><div class="reserve active" id="whiteReserve"><span class="ball white"></span><span>Ivory <small id="whiteName">(You)</small></span><span class="count" id="wcount">15</span></div><div class="reserve" id="blackReserve"><span class="ball black"></span><span>Onyx <small id="blackName">(AI)</small></span><span class="count" id="bcount">15</span></div></div><div class="action-note" id="note">Tap an available hollow to place a sphere from your reserve.</div><div class="action-controls" id="actionControls"><button class="btn" id="placeBtn">Place from reserve</button><button class="btn" id="raiseBtn">Lift a sphere</button><button class="btn" id="undoBtn">↶ Undo</button><button class="btn" id="hintBtn">✧ Best move</button><button class="btn primary" id="analysisOpenBtn">◇ Analysis Board</button><button class="btn primary" id="finishBtn" style="display:none">Finish move</button><button class="btn" id="cancelBtn" style="display:none">Undo reclaim</button></div><div id="endgame" class="endgame-actions" style="display:none" aria-live="polite"><p id="endgameText"></p><button class="btn primary" id="continuePlayBtn" type="button" style="display:none">Continue remaining placements</button></div>
 <div class="move-review" id="moveReview"><button class="btn" id="reviewBackBtn" aria-label="Previous played move" title="Previous move">◀</button><span id="reviewLabel">Move 0 of 0</span><button class="btn" id="reviewForwardBtn" aria-label="Next played move" title="Next move">▶</button><button class="btn" id="reviewLiveBtn" style="display:none">Return to live board</button></div><div id="analysis" class="analysis-box" style="display:none" aria-live="polite"></div></section><aside class="panel settings"><div><h3>Game settings</h3><div class="row" style="margin-top:17px"><button class="btn primary" style="width:100%" id="newBtn">Start new game</button></div><label class="setting" for="side">Your colour</label><select id="side"><option value="1">Ivory · move first</option><option value="-1">Onyx · move second</option></select><label class="setting" for="mode">Opponent</label><select id="mode"><option value="ai">Play against AI</option><option value="human">Two players · same device</option><option value="online">Online multiplayer · private room</option></select><div id="onlinePanel" class="online-panel" style="display:none"><h3>Online multiplayer</h3><p class="online-small">Play on separate devices. Create a room, then share its code or invitation link. Only share the room code with your invited opponent. Internet access is required for online play.</p><label class="setting" for="roomCode">Room code</label><input id="roomCode" maxlength="8" autocomplete="off" placeholder="4-letter code (older 8 also accepted)"><div class="row online-actions"><button class="btn primary" id="createRoomBtn">Create room</button><button class="btn" id="joinRoomBtn">Join room</button><button class="btn" id="copyInviteBtn" disabled>Copy invite link</button><button class="btn" id="leaveRoomBtn" disabled>Leave room</button></div><div id="onlineStatus" class="online-status" aria-live="polite">Not connected. Host plays Ivory; guest plays Onyx.</div><p class="online-small" id="rematchStatus" aria-live="polite"></p></div><label class="setting" for="difficulty">AI strength</label><select id="difficulty"><option value="noob">Noob · random moves</option><option value="easy" selected>Beginner</option><option value="normal">Club player</option><option value="hard">Challenging</option></select><label class="setting" for="variant">Rules</label><select id="variant"><option value="standard">Standard · squares</option><option value="advanced" selected>Advanced · squares and lines</option><option value="simple">Simple · no reclaiming</option></select><label class="setting" for="boardTheme">Board style</label><select id="boardTheme"><option value="wood" selected>Wooden board (default)</option><option value="classic">Simple board</option></select><fieldset class="board-display-options"><legend>Board indicators</legend><label><input type="checkbox" id="showLastMove" checked> Last move — gold / orange</label><label><input type="checkbox" id="showPossibleMoves" checked> Possible moves — green / selection</label><small>Turn both off for a clear board. Best move still highlights its recommendation.</small></fieldset></div><div class="divider"></div><div class="history-group"><h3>Move history</h3><div class="history" id="history">Your moves appear here.</div></div><div class="divider"></div><div class="rules-group"><h3>How to play</h3><div class="rules"><p><b>Goal:</b> place the final sphere at the pyramid's peak. Each side starts with 15 spheres.</p><p><b>On your turn:</b> place one sphere into any empty, supported hollow; or lift one of your uncovered spheres to a higher supported level.</p><p><b>Make a square:</b> completing a 2×2 square of your own colour lets you reclaim one or two of your uncovered spheres, returning them to your reserve. In this trainer, reclaiming is optional.</p><p><b>Advanced:</b> completing a straight row/column of four on level 1 or three on level 2 also triggers reclaiming.</p><p>When your reserve runs out and you cannot lift, you lose. The four boards show the stacked levels from base to peak. When enabled, highlighted hollows show legal moves.</p></div></div></aside></div><p class="footer">An independent playable implementation inspired by the classic abstract strategy game Pylos. Not affiliated with its publisher. AI uses on-device search, not a solved-game database.</p></main><div class="rematch-overlay" id="rematchOverlay" role="dialog" aria-modal="true" aria-labelledby="rematchHeading" style="display:none"><div class="rematch-dialog"><h3 id="rematchHeading">Play another game?</h3><p id="rematchDetails"></p><div class="row"><button class="btn primary" id="rematchAcceptBtn">Accept &amp; play</button><button class="btn" id="rematchDeclineBtn">Decline</button></div></div></div><script>
 (()=>{'use strict';
 const dims=[4,3,2,1], coords=[], idx={}, lower=[], above=[], squares=[], lines=[];let k=0;
@@ -200,7 +200,7 @@ function squareMade(before,after,p){const sets=variant==='simple'?[]:variant==='
 function bases(arr,p){let out=[];for(let i=0;i<30;i++)if(supported(arr,i))out.push({type:'place',to:i});for(let i=0;i<30;i++)if(arr[i]===p&&free(arr,i)){let tmp=arr.slice();tmp[i]=0;for(let j=0;j<30;j++)if(coords[j].z>coords[i].z&&supported(tmp,j))out.push({type:'raise',from:i,to:j})}return out}
 function apply(arr,r,p,m){const nb=arr.slice(),nr=r.slice();if(m.type==='raise')nb[m.from]=0;else nr[key(p)]--;nb[m.to]=p;return {b:nb,r:nr,bonus:squareMade(arr,nb,p)}}
 function removables(arr,p){return arr.map((v,i)=>v===p&&free(arr,i)?i:-1).filter(i=>i>=0)}
-function moves(arr,r,p,limit=300){if(arr[29])return[];const raw=bases(arr,p).filter(m=>m.type==='raise'||r[key(p)]>0),out=[];for(const m of raw){const a=apply(arr,r,p,m);out.push({...m,remove:[],b:a.b,r:a.r,bonus:a.bonus});if(a.bonus){const freeM=removables(a.b,p);for(let i=0;i<freeM.length;i++){let nb=a.b.slice(),nr=a.r.slice();nb[freeM[i]]=0;nr[key(p)]++;out.push({...m,remove:[freeM[i]],b:nb,r:nr,bonus:true});for(let j=i+1;j<freeM.length;j++){if(!free(nb,freeM[j]))continue;let nn=nb.slice(),rr=nr.slice();nn[freeM[j]]=0;rr[key(p)]++;out.push({...m,remove:[freeM[i],freeM[j]],b:nn,r:rr,bonus:true})}}}if(out.length>limit*3)break}return out}
+function moves(arr,r,p,limit=300){const raw=bases(arr,p).filter(m=>m.type==='raise'||r[key(p)]>0),out=[];for(const m of raw){const a=apply(arr,r,p,m);out.push({...m,remove:[],b:a.b,r:a.r,bonus:a.bonus});if(a.bonus){const freeM=removables(a.b,p);for(let i=0;i<freeM.length;i++){let nb=a.b.slice(),nr=a.r.slice();nb[freeM[i]]=0;nr[key(p)]++;out.push({...m,remove:[freeM[i]],b:nb,r:nr,bonus:true});for(let j=i+1;j<freeM.length;j++){if(!free(nb,freeM[j]))continue;let nn=nb.slice(),rr=nr.slice();nn[freeM[j]]=0;rr[key(p)]++;out.push({...m,remove:[freeM[i],freeM[j]],b:nn,r:rr,bonus:true})}}}if(out.length>limit*3)break}return out}
 // Enumerate every legal continuation of an in-progress reclaim phase, including
 // finishing immediately or taking one or two more free spheres.
 function reclaimChoices(arr,r,p,already){
@@ -221,7 +221,7 @@ function reclaimChoices(arr,r,p,already){
 function hasLegalTurn(arr,r,p){return bases(arr,p).some(m=>m.type==='raise'||r[key(p)]>0)}
 // Play-out finish: a player without a legal move passes, rather than ending
 // the game while their opponent can still place or lift a sphere.
-function terminal(arr,r,p){if(arr[29])return arr[29];if(!hasLegalTurn(arr,r,p)&&!hasLegalTurn(arr,r,-p))return -p;return 0}
+function terminal(arr,r,p){if((r[1]===0&&r[2]===0)||(!hasLegalTurn(arr,r,p)&&!hasLegalTurn(arr,r,-p)))return arr[29]||-p;return 0}
 // A completed position includes turn and both reserves; geometrically identical
 // boards with different reserves or next player are *not* repetitions.
 function positionKey(arr,r,player){return arr.join(',')+'|'+r[1]+','+r[2]+'|'+player}
@@ -237,10 +237,10 @@ function priorPositionCounts(){
 function pastOccurrences(arr,r,player){return priorPositionCounts().get(positionKey(arr,r,player))||0}
 function evaluate(arr,r,p,toMove=0){
  // terminal detection must use the actual side TO MOVE, not the evaluator's colour.
- if(arr[29])return arr[29]===p?100000:-100000;
  if(toMove&&terminal(arr,r,toMove))return terminal(arr,r,toMove)===p?100000:-100000;
  // Lifts and upper-level play should offset the modest benefit of reserves.
  let score=(r[key(p)]-r[key(-p)])*9;
+ if(arr[29])score+=(arr[29]===p?1:-1)*180;
  for(let i=0;i<30;i++)if(arr[i]){
   let value=3+coords[i].z*11;
   if(!free(arr,i))value-=coords[i].z===0?0:2;
@@ -382,7 +382,7 @@ function restoreGame(){
   view='stacked';victoryPositions=[];timeline=Array.isArray(d.timeline)&&d.timeline.length?d.timeline:[frame('Restored position')];reviewIndex=-1;
   // Migrate an offline game which v33 declared over only because the
   // opponent could not move. Its winning side may still have unused spheres.
-  if(mode!=='online'&&state==='done'&&!b[29]&&[1,-1].includes(winner)&&
+  if(mode!=='online'&&state==='done'&&!(reserve[1]===0&&reserve[2]===0)&&[1,-1].includes(winner)&&
      hasLegalTurn(b,reserve,winner)&&!hasLegalTurn(b,reserve,-winner)){
    const skipped=-winner;
    state='play';turn=winner;winner=0;finalPosition=null;pendingMove=null;
@@ -390,6 +390,14 @@ function restoreGame(){
    if(timeline.length){const old=timeline[timeline.length-1];timeline[timeline.length-1]={...old,state:'play',winner:0,turn:skipped}}
    history.push(`${history.length+1}. ${who(skipped)}: pass (no legal move)`);
    addTimeline();
+  }else if(mode!=='online'&&state==='done'&&!(reserve[1]===0&&reserve[2]===0)&&
+           (hasLegalTurn(b,reserve,1)||hasLegalTurn(b,reserve,-1))){
+   const preferred=hasLegalTurn(b,reserve,turn)?turn:(hasLegalTurn(b,reserve,winner)?winner:-winner);
+   if([1,-1].includes(preferred)){
+    state='play';turn=preferred;winner=0;finalPosition=null;pendingMove=null;
+    action='place';source=-1;hint=-1;
+    addTimeline();
+   }
   }
   boardTheme=d.settings&&['classic','wood'].includes(d.settings.boardTheme)?d.settings.boardTheme:'wood';
   $('side').value=String(human);$('mode').value=mode;$('difficulty').value=difficulty;$('variant').value=variant;$('boardTheme').value=boardTheme;
@@ -622,22 +630,18 @@ function finish(text){
  const removedThisTurn=reclaim.slice();reclaim=[];reclaimHint=[];action='place';
  if(pendingMove){lastMove={...pendingMove,removed:removedThisTurn};pendingMove=null}
  const actor=turn;
- if(b[29]){winner=actor;state='done'}
- else{
-  turn=-actor;
-  if(!hasLegalTurn(b,reserve,turn)){
-   if(hasLegalTurn(b,reserve,actor)){
-    // Record the original placement before the forced pass, so history
-    // navigation shows both moments without fabricating a ball movement.
-    state='play';addTimeline();
-    history.push(`${history.length+1}. ${who(turn)}: pass (no legal move)`);
-    turn=actor;
-   }else{
-    // Neither player can act. The player who made the last placement wins.
-    winner=actor;state='done';
-   }
-  }else state='play';
+ turn=-actor;state='play';winner=0;
+ if(!hasLegalTurn(b,reserve,turn)){
+  if(hasLegalTurn(b,reserve,actor)){
+   // No reserve is NOT a loss: allow lifts, otherwise pass to the playable side.
+   addTimeline();
+   history.push(`${history.length+1}. ${who(turn)}: pass (no legal move)`);
+   turn=actor;
+  }else{
+   state='done';winner=b[29]||actor;
+  }
  }
+ if(reserve[1]===0&&reserve[2]===0){state='done';winner=b[29]||actor;}
  if(state==='done'){finalPosition={b:b.slice(),r:reserve.slice()};$('endgame').style.display='block';$('endgameText').textContent='Game complete. Use the arrows to review the played moves.';}
  addTimeline();render();
  if(mode==='online'&&!analysisActive&&onlineJoined)void publishOnlineTurn();
@@ -678,6 +682,8 @@ if(z===0&&openingStudy?.build&&analysisActive&&shownState==='play'&&shownB[i]===
 el.onclick=()=>onHole(i);bd.appendChild(el)}wrap.appendChild(bd);$('tiers').appendChild(wrap)}$('wcount').textContent=shownReserve[1];$('bcount').textContent=shownReserve[2];$('whiteName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 1)':mode==='online'?(onlineColor===1?'(You)':'(Opponent)'):human===1?'(You)':'(AI)';$('blackName').textContent=analysisActive?'(analysis)':mode==='human'?'(Player 2)':mode==='online'?(onlineColor===-1?'(You)':'(Opponent)'):human===-1?'(You)':'(AI)';$('whiteReserve').classList.toggle('active',shownTurn===1&&shownState!=='done');$('blackReserve').classList.toggle('active',shownTurn===-1&&shownState!=='done');$('status').textContent=shownState==='done'?`${who(shownWinner)} wins!`:shownState==='reclaim'?`${who(shownTurn)} · reclaim bonus`:ai?(mode==='online'?(onlineJoined?'Waiting for opponent…':'Join or create a room'):'AI is thinking…'):`${who(shownTurn)} to play`;$('substatus').textContent=shownState==='done'?(shownB[29]?'The summit is claimed.':'Neither player has a legal move. The final placement decides the game.') :shownState==='reclaim'?`${reclaim.length} of 2 spheres reclaimed`:pastOccurrences(shownB,shownReserve,shownTurn)?'Repeated position — try an upward move or a different reclaim':(showPossibleMoves?'Choose a highlighted hollow or select Lift a sphere':'Tap a supported empty hollow or select Lift a sphere');$('placeBtn').classList.toggle('toggled',action==='place');$('raiseBtn').classList.toggle('toggled',action==='raise');$('placeBtn').disabled=shownState!=='play'||ai||busy;$('raiseBtn').disabled=shownState!=='play'||ai||busy;$('hintBtn').disabled=!['play','reclaim'].includes(shownState)||ai||busy;$('finishBtn').classList.toggle('reclaim-finish-hint',shownState==='reclaim'&&reclaimHint.length===0&&$('analysis').style.display==='block');$('undoBtn').disabled=!snapshots.length||busy||(mode==='online'&&!analysisActive);$('analysisOpenBtn').disabled=busy||shownState==='reclaim';if(analysisActive)$('analysisDepth').textContent=`${snapshots.length} exploratory move${snapshots.length===1?'':'s'}`;$('finishBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('finishBtn').style.display=shownState==='reclaim'?'':'none';$('cancelBtn').disabled=busy||(shownState==='reclaim'&&lockedTurn());$('cancelBtn').style.display=shownState==='reclaim'?'':'none';if(shownState==='play'&&!ai&&!busy)$('note').textContent=hint>=0?'Golden outline shows a suggested destination.':action==='raise'?(showPossibleMoves?'Select a highlighted uncovered sphere to move it upward.':'Tap one of your uncovered spheres to move it upward.'):(showPossibleMoves?'Green outlines indicate valid placement hollows.':'Tap an empty supported hollow to place a sphere.');if(shownState==='done')$('note').textContent=`${who(shownWinner)} wins. Use the arrows to review the actual moves played.`;
 else if(shownLast&&shownState==='play')$('note').textContent=`Last move: ${who(-shownTurn)} ${shownLast.from>=0?'lifted '+pos(shownLast.from)+' → ':'played at '}${pos(shownLast.to)}${showLastMove?' (gold)':''}. ${shownLast.removed?.length?'Reclaimed '+shownLast.removed.map(pos).join(' and ')+(showLastMove?' (orange × marks). ':'. '):''}${action==='raise'?'Lift a sphere or choose Place from reserve.':showPossibleMoves?'Choose a highlighted hollow.':'Choose an empty supported hollow.'}`;$('history').innerHTML=history.length?history.slice().reverse().map(s=>`<div>${s}</div>`).join(''):'Your moves appear here.';
  if(review){$('status').textContent='Reviewing a completed move';$('substatus').textContent=shown.label||'Previous position';$('note').textContent=shown.label||'Game started';}
+ $('continuePlayBtn').style.display=shownState==='done'&&!review&&mode!=='online'&&!analysisActive&&
+   (hasLegalTurn(shownB,shownReserve,1)||hasLegalTurn(shownB,shownReserve,-1))?'':'none';
  $('reviewLabel').textContent=review?`Move ${reviewIndex} of ${timeline.length-1}`:`Move ${Math.max(0,timeline.length-1)} of ${Math.max(0,timeline.length-1)}`;
  $('reviewBackBtn').disabled=timeline.length<=1||(review&&reviewIndex===0);
  $('reviewForwardBtn').disabled=!review;
@@ -706,8 +712,18 @@ function aiTurn(){
   void motionPlayTurn(before,actor,pendingMove,m.remove,()=>{busy=false;finish(label)});
  },100)
 }
+function resumeRemainingPlacements(){
+ if(mode==='online'||analysisActive||state!=='done')return;
+ const playable=hasLegalTurn(b,reserve,turn)?turn:hasLegalTurn(b,reserve,-turn)?-turn:0;
+ if(!playable)return;
+ winner=0;state='play';turn=playable;finalPosition=null;pendingMove=null;
+ action='place';source=-1;hint=-1;busy=false;
+ $('endgame').style.display='none';
+ history.push(`${history.length+1}. Play-out resumed`);addTimeline();render();
+ if(isAI())aiTurn();
+}
 function start(){if(busy)return;motionCancel();if(mode==='online'&&onlineJoined&&!analysisActive){void proposeRematch();return;}stopVictory();finalPosition=null;victoryPositions=[];lastMove=null;pendingMove=null;$('endgame').style.display='none';mode=$('mode').value;difficulty=$('difficulty').value;human=+$('side').value;variant=$('variant').value;boardTheme=['classic','wood'].includes($('boardTheme').value)?$('boardTheme').value:'wood';b=Array(30).fill(0);reserve=[0,15,15];turn=1;state='play';action='place';source=-1;reclaim=[];history=[];snapshots=[];winner=0;busy=false;hint=-1;reclaimHint=[];resetTimeline();$('analysis').style.display='none';$('difficulty').disabled=mode==='human';$('side').disabled=mode==='human';render();if(isAI())aiTurn()}
-$('analysisOpenBtn').onclick=openAnalysis;$('analysisExitBtn').onclick=exitAnalysis;$('analysisResetBtn').onclick=resetAnalysis;$('newBtn').onclick=start;$('placeBtn').onclick=()=>{action='place';source=-1;hint=-1;render()};$('raiseBtn').onclick=()=>{action='raise';source=-1;hint=-1;render()};$('finishBtn').onclick=()=>{if(state==='reclaim'&&!lockedTurn()){const base=pendingMove?describe({type:pendingMove.type||'place',to:pendingMove.to,from:pendingMove.from}):'complete pattern';finish(`${base} · ${pendingMove?.pattern||'pattern'} · reclaim ${reclaim.length}${reclaim.length?' ('+reclaim.map(pos).join(', ')+')':''}`)}};$('cancelBtn').onclick=()=>{if(lockedTurn())return;reclaimHint=[];$('analysis').style.display='none';for(const i of reclaim){b[i]=turn;reserve[key(turn)]--}reclaim=[];render()};$('undoBtn').onclick=()=>{if(busy||(mode==='online'&&!analysisActive))return;stopVictory();finalPosition=null;victoryPositions=[];$('endgame').style.display='none';if(state==='reclaim'){let last=snapshots.pop();if(last){Object.assignRestore(last)}return}let last=snapshots.pop();if(!analysisActive&&mode==='ai'&&turn===human&&snapshots.length){last=snapshots.pop()}if(last)Object.assignRestore(last)};Object.assignRestore=s=>{b=s.b;reserve=s.reserve;turn=s.turn;history=s.history;timeline=Array.isArray(s.timeline)?s.timeline.map(f=>({...f})):[frame('Position restored')];reviewIndex=-1;winner=s.winner;lastMove=s.lastMove||null;pendingMove=null;state='play';source=-1;reclaim=[];reclaimHint=[];action='place';hint=-1;render()};$('hintBtn').onclick=()=>{if(mode==='online'&&!analysisActive&&lockedTurn())return;
+$('continuePlayBtn').onclick=resumeRemainingPlacements;$('analysisOpenBtn').onclick=openAnalysis;$('analysisExitBtn').onclick=exitAnalysis;$('analysisResetBtn').onclick=resetAnalysis;$('newBtn').onclick=start;$('placeBtn').onclick=()=>{action='place';source=-1;hint=-1;render()};$('raiseBtn').onclick=()=>{action='raise';source=-1;hint=-1;render()};$('finishBtn').onclick=()=>{if(state==='reclaim'&&!lockedTurn()){const base=pendingMove?describe({type:pendingMove.type||'place',to:pendingMove.to,from:pendingMove.from}):'complete pattern';finish(`${base} · ${pendingMove?.pattern||'pattern'} · reclaim ${reclaim.length}${reclaim.length?' ('+reclaim.map(pos).join(', ')+')':''}`)}};$('cancelBtn').onclick=()=>{if(lockedTurn())return;reclaimHint=[];$('analysis').style.display='none';for(const i of reclaim){b[i]=turn;reserve[key(turn)]--}reclaim=[];render()};$('undoBtn').onclick=()=>{if(busy||(mode==='online'&&!analysisActive))return;stopVictory();finalPosition=null;victoryPositions=[];$('endgame').style.display='none';if(state==='reclaim'){let last=snapshots.pop();if(last){Object.assignRestore(last)}return}let last=snapshots.pop();if(!analysisActive&&mode==='ai'&&turn===human&&snapshots.length){last=snapshots.pop()}if(last)Object.assignRestore(last)};Object.assignRestore=s=>{b=s.b;reserve=s.reserve;turn=s.turn;history=s.history;timeline=Array.isArray(s.timeline)?s.timeline.map(f=>({...f})):[frame('Position restored')];reviewIndex=-1;winner=s.winner;lastMove=s.lastMove||null;pendingMove=null;state='play';source=-1;reclaim=[];reclaimHint=[];action='place';hint=-1;render()};$('hintBtn').onclick=()=>{if(mode==='online'&&!analysisActive&&lockedTurn())return;
  // A requested hint takes priority over the previous opponent-move markers.
  // This clears placement, lift-source and reclaimed-position overlays together.
  lastMove=null;
@@ -940,4 +956,4 @@ if ('serviceWorker' in navigator && (location.protocol==='https:' || location.ho
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
 </script>
-</body></html>
+<div style="font:11px system-ui,sans-serif;color:#9aafa9;text-align:center;padding:8px 0 16px">Pylos Trainer v35 · final placements</div></body></html>
